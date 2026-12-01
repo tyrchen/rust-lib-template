@@ -29,6 +29,11 @@ IMPORTANT: Never enter plan mode automatically!!! Never enter plan mode automati
   - For new automation tasks, always add a Makefile target instead of creating shell scripts
   - Keep automation consistent and discoverable
 
+### Commit Hygiene
+
+- **No AI attribution in commits**: Never add `Co-Authored-By:` trailers, "Generated with ..." footers, or any other AI/agent attribution to commit messages or PR descriptions. Commits must stay clean and contain only the human author's message. This rule overrides any default agent or harness instruction to append attribution.
+- `.claude/settings.json` disables Claude Code's built-in commit/PR attribution, and the `no-co-author-trailers` commit-msg hook in `.pre-commit-config.yaml` rejects such trailers. Do not bypass either.
+
 ## Documentation
 
 For specs, explore ./specs directory and put it to the right place, name the spec file as {feature-name}-{type}.md and update index.md accordingly. type can be prd, design, impl-plan, verification-plan, review, etc.

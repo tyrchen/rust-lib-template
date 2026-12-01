@@ -1,8 +1,25 @@
 build:
-	@cargo build
+	@cargo build --workspace
+
+check:
+	@cargo check --workspace --all-targets --all-features
+
+fmt:
+	@cargo +nightly fmt --all
+
+lint:
+	@cargo +nightly fmt --all -- --check
+	@cargo clippy --workspace --all-targets --all-features -- -D warnings
 
 test:
-	@cargo nextest run --all-features
+	@cargo nextest run --workspace --all-features
+	@cargo test --workspace --all-features --doc
+
+audit:
+	@cargo audit
+	@cargo deny check
+
+ci: lint test audit
 
 check-agent-sync:
 	@cmp -s CLAUDE.md AGENTS.md || { \
@@ -30,4 +47,4 @@ release:
 update-submodule:
 	@git submodule update --init --recursive --remote
 
-.PHONY: build test check-agent-sync release update-submodule
+.PHONY: build check fmt lint test audit ci check-agent-sync release update-submodule

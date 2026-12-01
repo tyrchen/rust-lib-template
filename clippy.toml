@@ -1,3 +1,8 @@
+allow-expect-in-tests = true
+allow-unwrap-in-tests = true
+allow-dbg-in-tests = true
+allow-print-in-tests = true
+
 disallowed-types = [
     { path = "std::fs::DirBuilder", replacement = "tokio::fs::DirBuilder" },
     { path = "std::fs::DirEntry", replacement = "tokio::fs::DirEntry" },

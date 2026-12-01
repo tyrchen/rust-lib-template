@@ -114,7 +114,7 @@ If a phase exit criterion is *blocked* by something the user must decide (a cred
 
 ### 6. Commit
 
-Stage with named paths (never `git add -A`). One commit, or a small ordered series; either way the message names the phase and the milestone:
+Stage with named paths (never `git add -A`). One commit, or a small ordered series; either way the message names the phase and the milestone. Never append `Co-Authored-By:` trailers or any AI attribution footer; the message carries only the human-facing content:
 
 ```
 phase <N>: <one-line summary>

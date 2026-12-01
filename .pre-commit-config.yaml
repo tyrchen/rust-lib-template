@@ -14,10 +14,6 @@ repos:
       - id: end-of-file-fixer
       - id: mixed-line-ending
       - id: trailing-whitespace
-  - repo: https://github.com/psf/black
-    rev: 25.1.0
-    hooks:
-      - id: black
   - repo: local
     hooks:
       - id: cargo-fmt
@@ -44,21 +40,28 @@ repos:
       - id: cargo-check
         name: cargo check
         description: Check the package for errors.
-        entry: bash -c 'cargo check --all'
+        entry: bash -c 'cargo check --workspace --all-targets --all-features'
         language: system
         files: \.rs$
         pass_filenames: false
       - id: cargo-clippy
         name: cargo clippy
         description: Lint rust sources
-        entry: bash -c 'cargo clippy --all-targets --all-features --tests --benches -- -D warnings'
+        entry: bash -c 'cargo clippy --workspace --all-targets --all-features -- -D warnings'
         language: system
         files: \.rs$
         pass_filenames: false
       - id: cargo-test
         name: cargo test
         description: unit test for the project
-        entry: bash -c 'cargo nextest run --all-features -- --include-ignored'
+        entry: bash -c 'cargo nextest run --workspace --all-features --run-ignored all'
         language: system
         files: \.rs$
         pass_filenames: false
+      - id: no-co-author-trailers
+        name: reject co-author trailers
+        description: Commit messages must contain only the human author's message.
+        entry: bash -c 'if grep -qiE "^[[:space:]]*co-authored-by:|generated with \[?(claude|codex)" "$1"; then echo "Remove Co-authored-by / AI attribution lines from the commit message."; exit 1; fi' --
+        language: system
+        stages: [commit-msg]
+        pass_filenames: true
