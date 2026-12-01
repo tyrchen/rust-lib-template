@@ -23,7 +23,7 @@ IMPORTANT: Never enter plan mode automatically!!! Never enter plan mode automati
 
 ### Development Workflow
 
-- **Latest Dependencies**: Always search the web for the latest dependencies or helm charts or resources and their current usage patterns. If doing a deep research, put the research doc under ./docs/research. You shall look into that directory before doing researches.
+- **Latest Dependencies**: Always search the web for the latest dependencies or helm charts or resources and their current usage patterns. If doing a deep research, store the research doc in the active document backend (see *Documentation*): a Clade `research` document, or `./docs/research` locally. Search existing research there before starting new research.
 - **Automation via Makefile**:
   - Explore existing Makefile targets and use them accordingly
   - For new automation tasks, always add a Makefile target instead of creating shell scripts
@@ -35,6 +35,44 @@ IMPORTANT: Never enter plan mode automatically!!! Never enter plan mode automati
 - `.claude/settings.json` disables Claude Code's built-in commit/PR attribution, and the `no-co-author-trailers` commit-msg hook in `.pre-commit-config.yaml` rejects such trailers. Do not bypass either.
 
 ## Documentation
+
+### Document backend: Clade first, local Markdown as fallback
+
+Every generated document — PRD, design, impl-plan, roadmap, RFC, research memo, review, verification plan, key decision, runbook, note — goes to exactly **one** backend. Decide it once per session with `make doc-backend`, which prints `clade` or `local`:
+
+- **`clade`** — the `clade` CLI is on `PATH` and `clade auth status` lists at least one logged-in origin. Clade is the single source of truth: create, read, and update documents through the CLI and **do not** also write them under `./specs` or `./docs`.
+- **`local`** — `clade` is not installed. Write Markdown under `./specs` and `./docs` as described in *Local fallback* below.
+- If `clade` is installed but not logged in (or a `clade` command fails on auth / connectivity), stop and ask the user to run `! clade login` (or `clade doctor` to diagnose). Do not silently fall back to local files — that splits the source of truth.
+
+### Clade backend
+
+Map each document to a Clade type (`clade new <type>`):
+
+| Document | Clade type |
+| -------- | ---------- |
+| PRD | `prd` |
+| Component design, data model, cross-cuts (security, performance, testing, crates/features, DX), glossary | `design` |
+| Roadmap, implementation plan | `impl-plan` |
+| Public RFC | `rfc` |
+| Research memo (spike / study / survey) | `research` |
+| Code / design review, deferred-findings backlog | `review` |
+| Verification / acceptance plan | `verification-plan` |
+| One load-bearing key decision (D-id) | `decision` |
+| Operational runbook | `runbook` |
+| Anything else worth keeping | `note` |
+
+Workflow:
+
+1. **Search before writing** — `clade search "<topic>"` (narrow with `--type`, `--repo`, `--tag`) and `clade list --type <type>`. Read what exists with `clade outline <ID>` and `clade read <ID> [--section sN]`. Update an existing document instead of creating a duplicate.
+2. **Create** — write the body to a file in the scratchpad (never in the repo), then `clade new <type> --title "…" --summary "…" [--from <UPSTREAM-ID>…] [--supersedes <ID>] [--tag …] < body.md`. The summary is one paragraph, ≤ 280 characters. Use `--from` to record lineage (a design derives from the PRD and research memos; the impl-plan derives from the designs) — lineage replaces `index.md` as the navigation structure.
+3. **Update** — `clade show <ID>` for the current revision, then `clade patch <ID> --base-rev <rev> -m "…"` with `--section sN --replace`, `--insert-after sN`, `--delete sN`, or `--diff`, body on stdin. On a revision conflict, re-read and re-apply; never `--force-rewrite` to paper over someone else's change.
+4. **Bind to code** — `clade paths <ID> +<repo>:<glob>` for designs and decisions that govern specific code, so `clade context --for-path <file>` surfaces them when that code is touched. Before changing code, run `clade context --for-path <file>` for the files involved.
+5. **Reference** — cite documents as `clade:<ID>` (optionally `clade:<ID> §N`) in code comments, commit messages, PR descriptions, and other documents. Never point at a local `./specs` or `./docs` path for a Clade-managed document.
+6. **Status** — approvals happen only at gates on the web. Never try to approve on the user's behalf; use `clade status` only for transitions the CLI allows, and tell the user which documents await review.
+
+Local naming conventions (`NN-` build-order prefixes, `{feature-name}-{type}.md`, `index.md`) do not apply in Clade; build order lives in the impl-plan and in lineage.
+
+### Local fallback
 
 For specs, explore ./specs directory and put it to the right place, name the spec file as {feature-name}-{type}.md and update index.md accordingly. type can be prd, design, impl-plan, verification-plan, review, etc.
 

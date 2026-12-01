@@ -21,6 +21,16 @@ audit:
 
 ci: lint test audit
 
+doc-backend:
+	@if command -v clade >/dev/null 2>&1 && clade auth status --json 2>/dev/null | grep -q '"origin"'; then \
+		echo clade; \
+	elif command -v clade >/dev/null 2>&1; then \
+		echo "clade is installed but not logged in: run 'clade login' (or 'clade doctor')" >&2; \
+		exit 1; \
+	else \
+		echo local; \
+	fi
+
 check-agent-sync:
 	@cmp -s CLAUDE.md AGENTS.md || { \
 		echo "AGENTS.md must stay in sync with CLAUDE.md"; \
@@ -47,4 +57,4 @@ release:
 update-submodule:
 	@git submodule update --init --recursive --remote
 
-.PHONY: build check fmt lint test audit ci check-agent-sync release update-submodule
+.PHONY: build check fmt lint test audit ci doc-backend check-agent-sync release update-submodule

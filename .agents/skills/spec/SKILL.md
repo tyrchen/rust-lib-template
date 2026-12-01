@@ -1,6 +1,6 @@
 ---
 name: spec
-description: Turn a feature idea or rough requirement into a complete, dependency-ordered spec set under ./specs — PRD, component designs, glossary, security/perf/test cross-cuts, key-decisions log, stakeholder roadmap, and engineer-facing implementation plan — cross-referenced with prior-art memos in ./docs/research and vendored code in ./vendors. Use whenever the user says "write the spec", "design this", "let's plan X", "produce a PRD / impl plan / roadmap", "restructure the specs", "review and re-organise the design", "think ultra hard and split this into phases", or describes a non-trivial system that needs a written design before code. Trigger even when the user does not say "spec" if they ask for phased delivery, milestone exit criteria, or a build-order graph.
+description: Turn a feature idea or rough requirement into a complete, dependency-ordered spec set (Clade documents when the clade CLI is available, otherwise Markdown under ./specs) — PRD, component designs, glossary, security/perf/test cross-cuts, key-decisions log, stakeholder roadmap, and engineer-facing implementation plan — cross-referenced with prior-art research memos and vendored code in ./vendors. Use whenever the user says "write the spec", "design this", "let's plan X", "produce a PRD / impl plan / roadmap", "restructure the specs", "review and re-organise the design", "think ultra hard and split this into phases", or describes a non-trivial system that needs a written design before code. Trigger even when the user does not say "spec" if they ask for phased delivery, milestone exit criteria, or a build-order graph.
 ---
 
 # Spec
@@ -16,9 +16,19 @@ Turn requirements into a load-bearing spec set: numbered, cross-linked, dependen
 - The user describes a system non-trivial enough that ad-hoc coding will produce drift, missing invariants, or unbounded scope
 - The research skill has produced memos and the next move is to commit decisions to a spec
 
+## Document backend
+
+Run `make doc-backend` first (see project `AGENTS.md` § Documentation). It decides where the spec set lives:
+
+- **`clade`** — every spec is a Clade document; nothing is written under `./specs`. Slot → type: PRD → `prd`; data model, component designs, cross-cuts (`60`–`72`), glossary → `design`; roadmap and impl-plan → `impl-plan` (two separate documents); public RFC → `rfc`; each key decision (D-id) → its own `decision` (supersede with `--supersedes`, never edit a decided one in place); deferred-findings backlog → `review`; verification plan → `verification-plan`. Titles carry no `NN-` prefix — the build order lives in the impl-plan and in lineage: create upstream documents first and pass their IDs with `--from` (designs derive from the PRD and research; the roadmap and impl-plan derive from the designs). Cross-references use `clade:<ID> §N` instead of `./NN-name.md#x` links, and lineage replaces `index.md`. After creating designs and decisions, bind them to code with `clade paths <ID> +<repo>:<glob>`.
+- **`local`** — numbered Markdown files under `./specs/` exactly as described below.
+- **Error** (installed but not logged in) — ask the user to run `! clade login`; do not fall back to local files.
+
+Everything else in this skill — sizing, templates, diagrams, phasing, quality bar — applies to both backends unchanged; only storage, naming, and linking differ.
+
 ## Output shape
 
-A directory of numbered Markdown files under `./specs/`. The numbering is the **build order** — reading top-to-bottom matches the milestone progression in the roadmap. Update `./specs/index.md` so a fresh reader can navigate.
+Locally, a directory of numbered Markdown files under `./specs/` (in Clade, the same slots as typed documents linked by lineage). The numbering is the **build order** — reading top-to-bottom matches the milestone progression in the roadmap. Update `./specs/index.md` so a fresh reader can navigate.
 
 ### Diagram expectation
 
@@ -143,8 +153,8 @@ The two pair 1:1 against milestones but the order and grouping differ. Earlier d
 1. **Capture intent** — restate the user's requirement in 1–2 paragraphs: the problem and the vision. Mirror it back before generating files. If the requirement is fuzzy ("we want better observability"), force it concrete (users, top job-to-be-done, the one metric of success). A PRD with no measurable success looks fine and ages badly.
 
 2. **Read what exists** — before adding files:
-   - `./specs/index.md` (if present) — what's already designed, what naming is used.
-   - `./docs/research/` — every memo. Cite their decisions; do not re-litigate.
+   - Existing specs — Clade: `clade search "<topic>" --type prd,design,impl-plan,decision` and `clade list --type <type>`, then `clade outline` / `clade read`; local: `./specs/index.md` (if present). Learn what's already designed and what naming is used.
+   - Research memos — Clade: `clade search "<topic>" --type research`; local: `./docs/research/`. Read every relevant memo; cite their decisions; do not re-litigate.
    - `./vendors/` — for prior art the design should align with or deliberately diverge from. Reference `vendors/<repo>/path:LINE` directly in the spec.
    - **`AGENTS.md` (project + user-global)** — engineering norms the spec **must** encode into design decisions, not just respect in spirit. The spec is allowed to set *tighter* rules; it must not silently relax AGENTS.md. See the next subsection for the binding Rust checklist.
 
@@ -185,7 +195,7 @@ A component design (`11-…`, `12-…`, …) is not done until each AGENTS.md se
 
 11. **Write `99-key-decisions.md`** as the spec set stabilises. Each entry: D-id, decision, alternatives considered, the *why*, and a reverse pointer to the spec sections that depend on it. When a future reviewer asks "why this?" — point them here, not to a chat scrollback.
 
-12. **Update `index.md`** — table of every spec with type + purpose, plus a reading-order list and the build-order graph. The index is the entry point; spend real effort on it.
+12. **Update the entry point** — locally, `index.md`: table of every spec with type + purpose, plus a reading-order list and the build-order graph. In Clade, verify every document's lineage (`clade show <ID>`) and put the reading order and build-order graph in the impl-plan's readiness section. The entry point is how a fresh reader navigates; spend real effort on it.
 
 ## PRD template
 
@@ -258,7 +268,7 @@ The non-trivial cases — error paths, edge cases, concurrent / async behaviour,
 
 - ← Depends on: <links>
 - → Consumed by: <links>
-- ↔ Related research: <links to ./docs/research/...>
+- ↔ Related research: <`clade:RES-N` IDs, or links to ./docs/research/...>
 ```
 
 ## Roadmap template (`90-roadmap.md`)
@@ -329,7 +339,7 @@ Calendar weeks for one developer, with assumptions. Note where parallelism colla
 | #  | Deliverable | Lands in | Effort |
 | -- | ----------- | -------- | ------ |
 
-Each spike memo from `./docs/research/` listed; missing specs called out; no production code yet.
+Each spike memo (Clade `research` document or `./docs/research/` file) listed; missing specs called out; no production code yet.
 
 **Exit gate**: every spike memo committed; specs updated to reflect findings.
 
@@ -375,11 +385,11 @@ Each decision is permanent; supersede with a new D-id rather than editing in pla
 
 A spec set is **done** when:
 
-- A new engineer can read `index.md` → `00-prd.md` → the build-order specs in order, and write code without asking "what did the author mean?"
+- A new engineer can read the entry point (`index.md`, or the Clade impl-plan) → the PRD → the build-order specs in order, and write code without asking "what did the author mean?"
 - Every cross-reference resolves; every "Sink does X" has exactly one authoritative location and others link to it.
 - Every load-bearing decision has an entry in `99-key-decisions.md`.
 - The roadmap exit criteria are *observable* (a test, a bench, a user-visible behaviour) — not "Phase X is done when we finish Phase X".
-- Estimates have been calibrated against `./docs/research/` findings, not napkin guessed.
+- Estimates have been calibrated against research-memo findings, not napkin guessed.
 
 ## Anti-patterns
 
@@ -393,7 +403,8 @@ A spec set is **done** when:
 
 When the spec set lands:
 
-- Commit with a single message that names the milestone shape: "specs: PRD + foundation designs + roadmap (M0–M2)".
-- Tell the user the entry points: `index.md`, the PRD, and the impl-plan's Phase 0.
+- Local backend: commit with a single message that names the milestone shape: "specs: PRD + foundation designs + roadmap (M0–M2)".
+- Clade backend: nothing to commit for the specs themselves; list every created/updated `clade:<ID>` with its type, and tell the user which ones await review on the web (approvals happen only at gates there).
+- Tell the user the entry points: the PRD, the impl-plan's Phase 0, and `index.md` (local) or the lineage root (Clade).
 - If Phase 0 has open spikes, hand off to the **research** skill before any code is written.
 - If Phase 0 is closed, the **impl** skill takes over with `91-impl-plan.md` Phase 1.
