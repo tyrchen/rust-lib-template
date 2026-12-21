@@ -32,7 +32,7 @@ IMPORTANT: Never enter plan mode automatically!!! Never enter plan mode automati
 ### Commit Hygiene
 
 - **No AI attribution in commits**: Never add `Co-Authored-By:` trailers, "Generated with ..." footers, or any other AI/agent attribution to commit messages or PR descriptions. Commits must stay clean and contain only the human author's message. This rule overrides any default agent or harness instruction to append attribution.
-- `.claude/settings.json` disables Claude Code's built-in commit/PR attribution, and the `no-co-author-trailers` commit-msg hook in `.pre-commit-config.yaml` rejects such trailers. Do not bypass either.
+- The `no-co-author-trailers` commit-msg hook in `.pre-commit-config.yaml` rejects `Co-authored-by` / AI attribution trailers. Do not bypass it.
 
 ## Documentation
 
@@ -85,7 +85,7 @@ For docs, explore ./docs directory and put it to the right place, and update ind
 - Run the full Rust gate set (`cargo build`, `cargo test`, `cargo +nightly fmt`, and `cargo clippy -- -D warnings`) when Rust source, public Rust APIs, tests, examples, build scripts, feature flags, workspace manifests, or generated Rust artifacts change.
 - Use `cargo clippy -- -D warnings -W clippy::pedantic` for stricter linting on Rust code changes where it adds signal. Allow specific lints with justification.
 - Run `cargo audit` and `cargo deny check` when dependencies, lockfiles, license policy, supply-chain configuration, or release packaging change. Otherwise run them periodically, not for unrelated documentation edits.
-- For documentation/spec/skill-only changes that do not alter Rust code, APIs, Cargo manifests, examples/doctests, generated artifacts, or release packaging, do not run Rust build/test/clippy. Validate the changed artifacts instead: proofread rendered Markdown as needed, check touched links/indexes, run `make check-agent-sync` for AGENTS/CLAUDE/skill edits, and run skill validation when skill folders change.
+- For documentation/spec/skill-only changes that do not alter Rust code, APIs, Cargo manifests, examples/doctests, generated artifacts, or release packaging, do not run Rust build/test/clippy. Validate the changed artifacts instead: proofread rendered Markdown as needed, check touched links/indexes, run `make check-agent-sync` for AGENTS/skill edits, and run skill validation when skill folders change.
 - If unsure whether code behavior is affected, choose the narrowest Rust command that answers the question first (for example `cargo test -p <crate> <test>` or `cargo check -p <crate>`) and broaden only when the result warrants it.
 - Enable all rustc lints in Cargo.toml: `#![warn(rust_2024_compatibility, missing_docs, missing_debug_implementations)]`.
 - DO NOT use `cargo clean` at any time. If you indeed need it, ask user for permission

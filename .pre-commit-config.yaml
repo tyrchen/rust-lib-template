@@ -61,7 +61,7 @@ repos:
       - id: no-co-author-trailers
         name: reject co-author trailers
         description: Commit messages must contain only the human author's message.
-        entry: bash -c 'if grep -qiE "^[[:space:]]*co-authored-by:|generated with \[?(claude|codex)" "$1"; then echo "Remove Co-authored-by / AI attribution lines from the commit message."; exit 1; fi' --
+        entry: bash -c 'if grep -qiE "^[[:space:]]*co-authored-by:|generated with" "$1"; then echo "Remove Co-authored-by / AI attribution lines from the commit message."; exit 1; fi' --
         language: system
         stages: [commit-msg]
         pass_filenames: true

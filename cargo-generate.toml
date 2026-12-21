@@ -1,2 +1,2 @@
 [template]
-exclude = ["cliff.toml", ".cursor/*", ".claude/*", ".agents/*"]
+exclude = ["cliff.toml", ".cursor/*", ".agents/*"]

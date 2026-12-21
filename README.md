@@ -12,13 +12,11 @@ $ cargo generate --git https://github.com/tyrchen/rust-lib-template
 
 ## Agent support
 
-Generated projects include agent-facing guidance for both Codex and Claude:
+Generated projects include agent-facing guidance for Codex / AI agents:
 
 - `AGENTS.md` for Codex project instructions.
 - `.agents/skills/{spec,research,impl}` for Codex skills.
-- `CLAUDE.md` and `.claude/skills/{spec,research,impl}` for Claude Code compatibility.
-- `.claude/settings.json` turns off Claude Code's `Co-Authored-By` commit / PR attribution, and a
-  `commit-msg` pre-commit hook rejects AI attribution trailers so history stays human-authored.
+- A `commit-msg` pre-commit hook rejects `Co-Authored-By` and AI attribution trailers so history stays human-authored.
 
 ## Common tasks
 
@@ -34,8 +32,8 @@ Have fun with this crate!
 
 ## License
 
-This project is distributed under the terms of MIT.
+This project is licensed under MIT + NO CLAUDE (`MITNC-1.0`).
 
-See [LICENSE](LICENSE.md) for details.
+See [LICENSE](LICENSE) for details.
 
 Copyright 2025 Tyr Chen

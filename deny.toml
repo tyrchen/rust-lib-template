@@ -90,6 +90,7 @@ ignore = [
 # See https://spdx.org/licenses/ for list of possible licenses
 # [possible values: any SPDX 3.11 short identifier (+ optional exception)].
 allow = [
+  "LicenseRef-MITNC-1.0",
   "MIT",
   "Apache-2.0",
   "Unicode-DFS-2016",
@@ -134,6 +135,19 @@ exceptions = [
 # Each entry is a crate relative path, and the (opaque) hash of its contents
 #{ path = "LICENSE", hash = 0xbd0eed23 }
 #]
+
+# BEGIN MITNC-1.0 WORKSPACE CLARIFY
+[[licenses.clarify]]
+crate = "{{ project-name }}-core"
+expression = "LicenseRef-MITNC-1.0"
+license-files = [{ path = "../../LICENSE", hash = 0x82b5cd93 }]
+
+[[licenses.clarify]]
+crate = "{{ project-name }}-server"
+expression = "LicenseRef-MITNC-1.0"
+license-files = [{ path = "../../LICENSE", hash = 0x82b5cd93 }]
+
+# END MITNC-1.0 WORKSPACE CLARIFY
 
 [licenses.private]
 # If true, ignores workspace crates that aren't published, or are only
